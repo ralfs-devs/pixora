@@ -165,7 +165,9 @@ Example workflow runs demonstrating the documented behavior:
 | Push deployment             | [PD]   |
 | Tag push / versioned images | [TP]   |
 | Manual deployment (re-run)  | [MD]   |
+| Failing Test breaks Pipeline| [FT]   |
 
 [PD]: https://github.com/ralfs-devs/pixora/actions/runs/45677553603
 [TP]: https://github.com/ralfs-devs/pixora/actions/runs/45682570414
 [MD]: https://github.com/ralfs-devs/pixora/actions/runs/45677553603/attempts/2
+[FT]: https://github.com/ralfs-devs/pixora/actions/runs/46201420760
