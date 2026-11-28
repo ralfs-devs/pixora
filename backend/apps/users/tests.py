@@ -83,6 +83,9 @@ class UserProfileTests(APITestCase):
         response = self.client.get(self.me_url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data['username'], 'profileuser')
+        # the following line is temporarily inserted for pipeline tests
+        # and is to be removed in normal use including this comment
+        self.assertEqual(response.data['username'], 'wronguser')
 
     def test_get_profile_unauthenticated(self):
         self.client.credentials()
@@ -105,3 +108,4 @@ class UserProfileTests(APITestCase):
         url = reverse('users:user-follow', kwargs={'pk': self.user.pk})
         response = self.client.post(url)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+    
