@@ -128,7 +128,7 @@ jobs:
           CORS_ALLOWED_ORIGINS=${{ secrets.CORS_ALLOWED_ORIGINS }}
           EOF
           ssh ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} \
-            'if [ -f /home/pixora-deploy/pixora/.env ]; then echo ".env exists - preserving"; else cat > /home/pixora-deploy/pixora/.env; echo ".env created"; fi' < .env.new
+            'if [ -f /home/pixora-deploy/pixora/.env ]; then echo ".env exists - preserving"; else cat > /home/pixora-deploy/pixora/.env; chmod 600 /home/pixora-deploy/pixora/.env; echo ".env created"; fi' < .env.new
           rm -f .env.new
 
       - name: Pull images and retag to local
