@@ -73,17 +73,39 @@ composition see
   `production` environment (no required reviewers – the pipeline is fully
   automatic by design).
 - **Deploy user**: `pixora-deploy`, a dedicated user with Docker group
-  membership only (least privilege).
-- **Target directory**: `/home/ralf-hamacher/pixora` with
-  `docker-compose.yaml` and `.env`.
+  membership only (least privilege). The pipeline logs in as this user
+  (secret `SSH_USER`).
+- **Target directory**: `/home/pixora-deploy/pixora` with
+  `docker-compose.yaml` and `.env`, owned by the deploy user
+  (`pixora-deploy:pixora-deploy`).
 - **GHCR authentication**: the VM authenticates with a read-only package
   credential (`read:packages` PAT) stored under the deploy user via
-  `docker login` – it can pull images but never push.
+  `docker login` – it can pull images but never push. The login is
+  host-level provisioning and deliberately not part of the workflow; the
+  workflow itself performs no `docker login`. Pulls from this public
+  repository would also work unauthenticated.
 - **Data safety**: the pipeline updates the stack with
   `docker compose up -d --remove-orphans` and never removes volumes;
   database content and uploads survive every deployment. Migration behavior
   at container startup is described in
   [DOCKER_README.md – Build](./DOCKER_README.md#build).
+
+> [!NOTE]
+> The workflow deliberately never overwrites an existing `.env`: rotating
+> credentials is a conscious security act, and silently replacing the
+> file on every push would decouple the state on the VM from the state in
+> GitHub (e.g. a rotated password would only take effect after the next
+> push, while an intermediate overwrite could leak staged secrets into
+> host logs). `.env` therefore belongs to host-level provisioning and
+> stays under manual control. When rotating a database credential, update
+> the variable in `/home/pixora-deploy/pixora/.env` *and* the matching
+> user inside PostgreSQL, e.g. inside the database container:
+>
+>     docker exec -it pixora-db-1 psql -U pixora -d pixora \
+>       -c "ALTER USER pixora WITH PASSWORD '<new-password>';"
+>
+> Otherwise the backend cannot authenticate against the database after
+> the next restart.
 
 ## Remote Environment File
 
@@ -92,7 +114,6 @@ exist yet**; an existing file is never overwritten (the run log states
 `.env exists - preserving` in that case). Configuration changes therefore
 require editing the file on the VM (or deleting it once so the next
 deployment recreates it from the secrets).
-
 Which variables the file contains and what they mean is documented in
 [DOCKER_README.md – Configuration](./DOCKER_README.md#configuration).
 
