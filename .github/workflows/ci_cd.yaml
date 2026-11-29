@@ -4,10 +4,6 @@ on:
   push:
     branches:
       - main
-      #########################################################################
-      #this entry will be deleted before merging this branch into main branch:
-      - feature/deployment
-      #########################################################################
     tags:
       - 'rev-*'
   workflow_dispatch:
