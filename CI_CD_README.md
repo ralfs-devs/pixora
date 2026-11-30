@@ -34,8 +34,8 @@ push ▶ Testing ▶ Build & Publish ▶ Deploy ▶ Smoke Test
 - **Build & Publish** publishes both images to the GitHub Container Registry
   (GHCR); the backend image must pass a socket health check before the
   frontend image is built.
-- **Deploy** serializes via a concurrency group, so deployments never
-  overlap.
+- **Deploy** and all preceding stages serialize via a workflow-wide
+ concurrency group, so deployments never overlap.
 
 ## Workflows
 
@@ -82,8 +82,8 @@ composition see
   credential (`read:packages` PAT) stored under the deploy user via
   `docker login` – it can pull images but never push. The login is
   host-level provisioning and deliberately not part of the workflow; the
-  workflow itself performs no `docker login`. Pulls from this public
-  repository would also work unauthenticated.
+  workflow itself performs no `docker login`. Pulls would also work
+   unauthenticated because the published packages are public.
 - **Data safety**: the pipeline updates the stack with
   `docker compose up -d --remove-orphans` and never removes volumes;
   database content and uploads survive every deployment. Migration behavior
@@ -122,8 +122,7 @@ Which variables the file contains and what they mean is documented in
 Without a push, the pipeline can be started from the GitHub UI:
 
 1. Open **Actions** → **CI/CD**.
-2. Click **Run workflow** and choose the branch (`main` or
-   `feature/deployment`).
+2. Click **Run workflow** and choose the branch (e.g. `main`).
 3. The full chain runs for the latest commit of that branch.
 
 ## Post-Deployment Smoke Test
@@ -149,9 +148,8 @@ application:
    and the VM ends up on the old state. Database volumes are never touched
    by the pipeline, so data survives the rollback.
 
-Alternatively, the images of a `rev-*` Git tag (see
-[Image Naming and Tags](#image-naming-and-tags)) can be deployed the same
-way, since every tag is also a green pipeline run.
+A rev-* tag push triggers the same full chain without a code change
+ (used for rollbacks and manual redeploys).
 
 > [!NOTE]
 > A rollback restores application code; reverting applied database
